@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salt Lab: Hidrolisis Garam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 100%);
+            color: #374151;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 182, 193, 0.4);
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.08);
+        }
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #be185d;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #ec4899, #f472b6);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3); }
+        
+        .btn-option {
+            background: white;
+            color: #374151;
+            padding: 14px 20px;
+            border-radius: 16px;
+            font-weight: 600;
+            border: 2px solid #fbcfe8;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-option:hover { background: #fdf2f8; border-color: #f472b6; }
+        .btn-option.correct { background: #dcfce7; border-color: #86efac; color: #166534; }
+        .btn-option.wrong { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+
+        .beaker {
+            width: 120px; height: 180px;
+            background: rgba(255,255,255,0.4);
+            border: 4px solid rgba(255,255,255,0.8);
+            border-top: none;
+            position: relative;
+            margin: 0 auto;
+            border-radius: 0 0 20px 20px;
+            overflow: hidden;
+        }
+        .water {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 70%;
+            background: linear-gradient(to top, #bfdbfe, #eff6ff);
+            transition: background 1s ease;
+        }
+        .scale-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #ef4444, #fbbf24, #22c55e, #3b82f6, #8b5cf6);
+            position: relative;
+        }
+        .scale-marker {
+            width: 24px; height: 24px;
+            background: white;
+            border: 3px solid #be185d;
+            border-radius: 50%;
+            position: absolute;
+            top: -2px;
+            transform: translateX(-50%);
+            transition: left 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .identity-badge {
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(190, 24, 93, 0.2);
+        }
+        
+        /* Materi Style */
+        .materi-box {
+            background: #fdf2f8;
+            border-left: 4px solid #ec4899;
+            padding: 16px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 16px;
+        }
+        .reaction-box {
+            font-family: 'Courier New', Courier, monospace;
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+            text-align: center;
+            color: #334155;
+            margin-top: 8px;
+        }
+        
+        /* Table Style */
+        .styled-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .styled-table th { background: #fce7f3; color: #9d174d; padding: 10px; text-align: left; border-bottom: 2px solid #fbcfe8; }
+        .styled-table td { padding: 10px; border-bottom: 1px solid #fce7f3; color: #4b5563; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row justify-content-between items-start md:items-center mb-6 gap-3 max-w-4xl mx-auto">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-bold text-pink-700">Salt Lab</h1>
+            <p class="text-sm text-pink-400 font-medium">Hidrolisis Garam Interaktif</p>
+        </div>
+        <div class="identity-badge">
+            ARUM SUKMA PINATI | Absen 11
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto">
+
+        <!-- MATERI BARU: Pengertian Hidrolisis -->
+        <section class="glass-card">
+            <h3 class="section-title">📚 Materi: Hidrolisis Garam</h3>
+            <p class="text-pink-600 text-sm mb-4">Hidrolisis garam adalah reaksi ion garam dengan air menghasilkan ion H+ atau OH- yang mengubah pH larutan.</p>
+            
+            <div class="grid md:grid-cols-1 gap-4">
+                <!-- Tipe 1 -->
+                <div class="materi-box">
+                    <h4 class="font-bold text-pink-800">1. Garam dari Asam Kuat & Basa Kuat</h4>
+                    <p class="text-sm text-gray-700 mt-1">Tidak terhidrolisis. Larutan bersifat <strong>Netral (pH = 7)</strong>.</p>
+                    <div class="reaction-box">
+                        NaCl + H₂O → Na⁺ + Cl⁻ (Tidak bereaksi dengan air)
+                    </div>
+                </div>
+
+                <!-- Tipe 2 -->
+                <div class="materi-box" style="border-color: #3b82f6; background: #eff6ff;">
+                    <h4 class="font-bold text-blue-800">2. Garam dari Asam Kuat & Basa Lemah</h4>
+                    <p class="text-sm text-gray-700 mt-1">Terhidrolisis sebagian (kation). Larutan bersifat <strong>Asam (pH < 7)</strong>.</p>
+                    <div class="reaction-box">
+                        NH₄Cl + H₂O ⇌ NH₄OH + H⁺ + Cl⁻
+                    </div>
+                </div>
+
+                <!-- Tipe 3 -->
+                <div class="materi-box" style="border-color: #10b981; background: #ecfdf5;">
+                    <h4 class="font-bold text-green-800">3. Garam dari Asam Lemah & Basa Kuat</h4>
+                    <p class="text-sm text-gray-700 mt-1">Terhidrolisis sebagian (anion). Larutan bersifat <strong>Basa (pH > 7)</strong>.</p>
+                    <div class="reaction-box">
+                        CH₃COONa + H₂O ⇌ CH₃COOH + Na⁺ + OH⁻
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Game: Tebak Garam -->
+        <section class="glass-card">
+            <h3 class="section-title">🧂 Game: Tebak Sifat Garam</h3>
+            <p class="text-pink-600 text-sm mb-6">Coba tebak, apakah larutan garam berikut bersifat Asam, Basa, atau Netral?</p>
+            
+            <div class="text-center mb-6">
+                <div class="inline-block px-6 py-4 bg-pink-50 rounded-xl border border-pink-100 mb-2">
+                    <p class="text-xs text-pink-400 mb-1">Garam:</p>
+                    <h4 id="saltNameGame" class="text-2xl font-bold text-pink-900">NaCl</h4>
+                    <p id="saltFullName" class="text-xs text-pink-500">(Natrium Klorida)</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <button class="btn-option" onclick="checkGuess('asam')">Asam</button>
+                <button class="btn-option" onclick="checkGuess('netral')">Netral</button>
+                <button class="btn-option" onclick="checkGuess('basa')">Basa</button>
+            </div>
+
+            <div id="gameFeedback" class="text-center text-sm font-semibold text-pink-600 min-h-[24px]"></div>
+            <button onclick="nextSalt()" class="btn-primary w-full mt-4" id="nextBtn">Garam Selanjutnya</button>
+        </section>
+
+        <!-- Simulasi Lab Virtual -->
+        <section class="glass-card">
+            <h3 class="section-title">⚗️ Lab Simulasi pH</h3>
+            <p class="text-pink-600 text-sm mb-6">Pilih garam dan lihat perubahan pH serta reaksinya.</p>
+
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <!-- Beaker Visual -->
+                <div class="flex-1 flex flex-col items-center">
+                    <div class="beaker">
+                        <div class="water" id="water"></div>
+                        <div class="absolute bottom-4 left-2 w-2 h-2 bg-white rounded-full opacity-60 animate-ping"></div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <span class="text-3xl font-bold text-pink-800" id="phValSim">7.0</span>
+                        <p class="text-xs text-pink-500">Nilai pH</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex-1 w-full">
+                    <label class="block text-xs font-semibold text-pink-500 mb-2">Pilih Garam:</label>
+                    <select id="simSelect" class="w-full p-3 border-2 border-pink-200 rounded-xl bg-white text-gray-700 focus:outline-none focus:border-pink-400 mb-4">
+                        <option value="nacl">NaCl (Garam Dapur)</option>
+                        <option value="nahco3">NaHCO3 (Soda Kue)</option>
+                        <option value="nh4cl">NH4Cl (Amonium Klorida)</option>
+                        <option value="ch3coona">CH3COONa (Natrium Asetat)</option>
+                    </select>
+                    
+                    <button onclick="runSimulation()" class="btn-primary w-full">Masukkan ke Air</button>
+
+                    <div id="simExplanation" class="mt-4 text-xs text-gray-600 bg-white p-3 rounded-lg border border-gray-100 min-h-[100px]">
+                        Klik tombol di atas untuk memulai simulasi.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabel Perbandingan (Fitur Baru) -->
+        <section class="glass-card">
+            <h3 class="section-title">📊 Tabel Perbandingan Garam</h3>
+            <div class="overflow-x-auto">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Garam</th>
+                            <th>Sifat</th>
+                            <th>pH</th>
+                            <th>Contoh Kegunaan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-semibold">NaCl</td>
+                            <td>Netral</td>
+                            <td>7</td>
+                            <td>Bumbu masak, obat kumur</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">NaHCO3</td>
+                            <td>Basa</td>
+                            <td>~8.3</td>
+                            <td>Pengembang kue, obat maag</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">NH4Cl</td>
+                            <td>Asam</td>
+                            <td>~5.0</td>
+                            <td>Baterai, pupuk</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">Na2CO3</td>
+                            <td>Basa</td>
+                            <td>~11</td>
+                            <td>Pembersih noda</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Kuis Pemahaman (Fitur Baru) -->
+        <section class="glass-card">
+            <h3 class="section-title">📝 Kuis Pemahaman</h3>
+            <div id="quizBox">
+                <p id="quizQ" class="font-semibold text-pink-800 mb-4">Memuat pertanyaan...</p>
+                <div id="quizOpts" class="space-y-3"></div>
+            </div>
+            <div id="quizResult" class="text-center hidden">
+                <h4 class="text-2xl font-bold text-pink-700">Skor: <span id="finalScore">0</span>/3</h4>
+                <button onclick="resetQuiz()" class="btn-primary mt-4" style="width: auto; padding: 10px 20px;">Ulangi Kuis</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center text-sm text-pink-400 mt-8 pb-6">
+        Dibuat oleh <strong class="text-pink-600">ARUM SUKMA PINATI</strong> | Absen 11
+    </footer>
+
+    <script>
+        // DATA GARAM LENGKAP
+        const salts = [
+            { name: "NaCl", full: "Natrium Klorida", type: "netral", pH: 7, waterColor: "linear-gradient(to top, #d1d5db, #e5e7eb)", info: "Netral. Ion Na+ dan Cl- tidak terhidrolisis air.", reaction: "NaCl → Na⁺ + Cl⁻" },
+            { name: "NaHCO3", full: "Natrium Bikarbonat", type: "basa", pH: 8.3, waterColor: "linear-gradient(to top, #93c5fd, #dbeafe)", info: "Basa. Ion HCO3- terhidrolisis menghasilkan OH-.", reaction: "HCO3- + H2O ⇌ H2CO3 + OH-" },
+            { name: "NH4Cl", full: "Amonium Klorida", type: "asam", pH: 5.0, waterColor: "linear-gradient(to top, #fca5a5, #fee2e2)", info: "Asam. Ion NH4+ terhidrolisis menghasilkan H+.", reaction: "NH4+ + H2O ⇌ NH3 + H3O+" },
+            { name: "CH3COONa", full: "Natrium Asetat", type: "basa", pH: 8.8, waterColor: "linear-gradient(to top, #a5b4fc, #e0e7ff)", info: "Basa. Ion Asetat terhidrolisis menghasilkan OH-.", reaction: "CH3COO- + H2O ⇌ CH3COOH + OH-" },
+            { name: "Na2CO3", full: "Natrium Karbonat", type: "basa", pH: 11, waterColor: "linear-gradient(to top, #c4b5fd, #ede9fe)", info: "Basa Kuat. Terhidrolisis total menghasilkan banyak OH-.", reaction: "CO3^2- + H2O ⇌ HCO3- + OH-" }
+        ];
+
+        // GAME LOGIC
+        let currentSaltIndex = 0;
+
+        function loadSalt() {
+            const salt = salts[currentSaltIndex];
+            document.getElementById('saltNameGame').innerText = salt.name;
+            document.getElementById('saltFullName').innerText = `(${salt.full})`;
+            document.getElementById('gameFeedback').innerText = "";
+            
+            const btns = document.querySelectorAll('.btn-option');
+            btns.forEach(b => {
+                b.classList.remove('correct', 'wrong');
+                b.style.pointerEvents = 'auto';
+            });
+        }
+
+        function checkGuess(guess) {
+            const salt = salts[currentSaltIndex];
+            const feedback = document.getElementById('gameFeedback');
+            const btns = document.querySelectorAll('.btn-option');
+            
+            btns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (guess === salt.type) {
+                feedback.innerHTML = `✅ Benar! ${salt.info}`;
+                feedback.style.color = '#16a34a';
+                btns.forEach(b => { if(b.textContent.toLowerCase() === salt.type) b.classList.add('correct'); });
+            } else {
+                feedback.innerHTML = `❌ Salah. Jawabannya adalah <strong>${salt.type.toUpperCase()}</strong>.`;
+                feedback.style.color = '#dc2626';
+                btns.forEach(b => {
+                    if(b.textContent.toLowerCase() === salt.type) b.classList.add('correct');
+                    else if(b.textContent.toLowerCase() === guess) b.classList.add('wrong');
+                });
+            }
+        }
+
+        function nextSalt() {
+            currentSaltIndex = (currentSaltIndex + 1) % salts.length;
+            loadSalt();
+        }
+
+        // SIMULATION LOGIC
+        function runSimulation() {
+            const key = document.getElementById('simSelect').value;
+            const simData = {
+                nacl: salts[0],
+                nahco3: salts[1],
+                nh4cl: salts[2],
+                ch3coona: salts[3]
+            }[key];
+
+            if(!simData) return;
+
+            document.getElementById('water').style.background = simData.waterColor;
+            document.getElementById('phValSim').innerText = simData.pH.toFixed(1);
+
+            document.getElementById('simExplanation').innerHTML = `
+                <strong class="text-pink-700 text-base">${simData.name} (${simData.full})</strong><br>
+                <span class="text-gray-800">${simData.info}</span><br><br>
+                <div class="reaction-box text-xs">Reaksi: ${simData.reaction}</div>
+            `;
+        }
+
+        // QUIZ LOGIC (Fitur Baru)
+        const quizData = [
+            { q: "Larutan garam NaCl bersifat netral karena...", o: ["Terbentuk dari asam lemah & basa lemah", "Terbentuk dari asam kuat & basa kuat", "Mengandung ion H+", "Tidak larut dalam air"], a: 1 },
+            { q: "Sabun mandi biasanya bersifat basa karena...", o: ["Mengandung minyak", "Terbuat dari garam asam lemah & basa kuat", "Mengandung parfum", "Warnanya putih"], a: 1 },
+            { q: "Soda kue (NaHCO3) jika dilarutkan dalam air akan bersifat...", o: ["Asam", "Netral", "Basa", "Amfoter"], a: 2 }
+        ];
+        let qIdx = 0, qScore = 0;
+
+        function loadQuiz() {
+            const d = quizData[qIdx];
+            document.getElementById('quizQ').innerText = d.q;
+            const optsHTML = d.o.map((opt, i) => `<div class="btn-option" onclick="checkQ(${i})">${opt}</div>`).join('');
+            document.getElementById('quizOpts').innerHTML = optsHTML;
+        }
+
+        function checkQ(idx) {
+            const d = quizData[qIdx];
+            const opts = document.querySelectorAll('#quizOpts .btn-option');
+            opts.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if(i === d.a) opt.classList.add('correct');
+                else if(i === idx) opt.classList.add('wrong');
+            });
+            if(idx === d.a) qScore++;
+            setTimeout(() => {
+                qIdx++;
+                if(qIdx < quizData.length) loadQuiz();
+                else {
+                    document.getElementById('quizBox').classList.add('hidden');
+                    document.getElementById('quizResult').classList.remove('hidden');
+                    document.getElementById('finalScore').innerText = qScore;
+                }
+            }, 1200);
+        }
+
+        function resetQuiz() {
+            qIdx = 0; qScore = 0;
+            document.getElementById('quizBox').classList.remove('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            loadQuiz();
+        }
+
+        // INIT
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSalt();
+            loadQuiz();
+        });
+    </script>
+</body>
+</html>
